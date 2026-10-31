@@ -1,12 +1,12 @@
-// package kamil.dev.api.http;
+package kamil.dev.api.http;
 
-// import java.time.LocalDateTime;
+import java.time.LocalDateTime;
 
-// import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-// @JsonPropertyOrder({ "status", "message" })
-// public record ErrorResponse(String message, LocalDateTime time) {
-// public String getStatus() {
-// return "failure";
-// }
-// }
+@JsonPropertyOrder({ "status", "message" })
+public record ErrorResponse(String message, LocalDateTime time) {
+    public String getStatus() {
+        return "failure";
+    }
+}

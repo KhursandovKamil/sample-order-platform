@@ -1,4 +1,4 @@
-package kamil.dev.orderservice.domain;
+package kamil.dev.orderservice.domain.db;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -21,6 +21,7 @@
     <module>order-service</module>
     <module>delivery-service</module>
     <module>payment-service</module>
+    <module>product-service</module>
   </modules>
 
   <properties>
@@ -51,6 +52,7 @@
   </dependencyManagement>
 
   <build>
+    <defaultGoal>install</defaultGoal>
     <pluginManagement>
       <plugins>
         <plugin>
@@ -58,7 +60,6 @@
           <artifactId>maven-compiler-plugin</artifactId>
           <configuration>
             <annotationProcessorPaths>
-              <!-- order matters: lombok, then the binding, then mapstruct -->
               <path>
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>

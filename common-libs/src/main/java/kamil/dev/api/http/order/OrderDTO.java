@@ -1,14 +1,11 @@
-package kamil.dev.orderservice.domain.dto;
+package kamil.dev.api.http.order;
 
 import java.math.BigDecimal;
 import java.util.Set;
 
-import kamil.dev.orderservice.domain.OrderStatus;
+import kamil.dev.api.OrderStatus;
 
-/**
- * Order
- */
-public record Order(
+public record OrderDTO(
         Long id,
         Long customerId,
         String address,
@@ -16,5 +13,5 @@ public record Order(
         String courierName,
         Integer etaMinutes,
         OrderStatus status,
-        Set<OrderItem> items) {
+        Set<OrderItemDTO> items) {
 }

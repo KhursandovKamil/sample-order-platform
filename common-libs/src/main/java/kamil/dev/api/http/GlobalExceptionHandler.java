@@ -1,45 +1,53 @@
+package kamil.dev.api.http;
 
-// @ControllerAdvice
-// public class GlobalExceptionHandler {
-// private static final Logger log =
-// LoggerFactory.getLogger(GlobalExceptionHandler.class);
+import java.time.LocalDateTime;
 
-// private ErrorResponse buildErrorResponse(String message) {
-// return new ErrorResponse(
-// message,
-// LocalDateTime.now());
-// }
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
-// @ExceptionHandler(Exception.class)
-// public ResponseEntity<ErrorResponse> handleGenericException(Exception e) {
-// log.error("Generic error", e);
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
-// return ResponseEntity
-// .status(HttpStatus.INTERNAL_SERVER_ERROR)
-// .body(this.buildErrorResponse("Internal server error"));
-// }
+@ControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+    private ErrorResponse buildErrorResponse(String message) {
+        return new ErrorResponse(
+                message,
+                LocalDateTime.now());
+    }
 
-// @ExceptionHandler(EntityNotFoundException.class)
-// public ResponseEntity<ErrorResponse>
-// handleEntityNotFoundException(EntityNotFoundException e) {
-// log.error("Entity not found error", e);
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGenericException(Exception e) {
+        log.error("Generic error", e);
 
-// return ResponseEntity
-// .status(HttpStatus.NOT_FOUND)
-// .body(this.buildErrorResponse("Entity not found error"));
-// }
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(this.buildErrorResponse("Internal server error"));
+    }
 
-// @ExceptionHandler(exception = {
-// IllegalArgumentException.class,
-// IllegalStateException.class,
-// MethodArgumentNotValidException.class
-// })
-// public ResponseEntity<ErrorResponse>
-// handleIllegalArgumentException(RuntimeException e) {
-// log.error("Bad request error", e);
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleEntityNotFoundException(EntityNotFoundException e) {
+        log.error("Entity not found error", e);
 
-// return ResponseEntity
-// .status(HttpStatus.BAD_REQUEST)
-// .body(this.buildErrorResponse("Bad request error"));
-// }
-// }
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(this.buildErrorResponse("Entity not found error"));
+    }
+
+    @ExceptionHandler(exception = {
+            IllegalArgumentException.class,
+            IllegalStateException.class,
+            MethodArgumentNotValidException.class
+    })
+    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(RuntimeException e) {
+        log.error("Bad request error", e);
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(this.buildErrorResponse("Bad request error"));
+    }
+}

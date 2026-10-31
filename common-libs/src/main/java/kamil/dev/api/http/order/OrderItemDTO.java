@@ -1,11 +1,9 @@
-package kamil.dev.orderservice.domain.dto;
+package kamil.dev.api.http.order;
 
 import java.math.BigDecimal;
 
-/**
- * OrderCreateItem
- */
-public record OrderCreateItem(
+public record OrderItemDTO(
+        Long id,
         Long itemId,
         Long quantity,
         BigDecimal priceOnPurchase) {

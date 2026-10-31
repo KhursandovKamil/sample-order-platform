@@ -1,4 +1,4 @@
-package kamil.dev.orderservice.domain;
+package kamil.dev.api;
 
 /**
  * OrderStatus
