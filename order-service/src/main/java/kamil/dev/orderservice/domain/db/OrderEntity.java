@@ -14,9 +14,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import kamil.dev.api.OrderStatus;
+import kamil.dev.api.http.order.OrderStatus;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -31,7 +30,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "orders")
-@Builder
 public class OrderEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

@@ -1,24 +1,25 @@
 package kamil.dev.orderservice.domain;
 
 import java.math.BigDecimal;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.stereotype.Service;
 
 import jakarta.persistence.EntityNotFoundException;
-import kamil.dev.api.OrderStatus;
+import kamil.dev.api.http.order.OrderStatus;
 import kamil.dev.api.http.order.OrderCreateDTO;
 import kamil.dev.orderservice.domain.db.OrderEntity;
 import kamil.dev.orderservice.domain.db.OrderEntityMapper;
 import kamil.dev.orderservice.domain.db.OrderItemEntity;
 import kamil.dev.orderservice.domain.db.OrderRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * OrderService
  */
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class OrderService {
     private final OrderRepository repository;
@@ -47,11 +48,14 @@ public class OrderService {
     }
 
     private BigDecimal calculateTotalPriceForOrder(OrderEntity entity) {
+        log.info("calculateTotalPriceForOrder: items={}", entity.getOrderItems());
+
         BigDecimal totalPrice = BigDecimal.ZERO;
 
         for (OrderItemEntity item : entity.getOrderItems()) {
-            // var randomPrice = ThreadLocalRandom.current().nextDouble(100, 5000);
-            // item.setPriceAtPurchase(BigDecimal.valueOf(randomPrice));
+            // TODO: retrieve from product-service
+            var randomPrice = ThreadLocalRandom.current().nextDouble(100, 5000);
+            item.setPriceOnPurchase(BigDecimal.valueOf(randomPrice));
 
             totalPrice = item.getPriceOnPurchase()
                     .multiply(BigDecimal.valueOf(item.getQuantity()))

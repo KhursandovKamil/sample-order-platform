@@ -38,10 +38,22 @@ public class GlobalExceptionHandler {
                 .body(this.buildErrorResponse("Entity not found error"));
     }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getField() + " " + fe.getDefaultMessage())
+                .collect(java.util.stream.Collectors.joining("; "));
+
+        log.warn("Validation error: {}", message);
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(this.buildErrorResponse(message));
+    }
+
     @ExceptionHandler(exception = {
             IllegalArgumentException.class,
             IllegalStateException.class,
-            MethodArgumentNotValidException.class
     })
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(RuntimeException e) {
         log.error("Bad request error", e);

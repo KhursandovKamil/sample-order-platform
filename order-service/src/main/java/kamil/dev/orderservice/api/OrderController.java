@@ -1,11 +1,12 @@
 package kamil.dev.orderservice.api;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.validation.Valid;
 import kamil.dev.api.http.SuccessResponse;
 import kamil.dev.api.http.order.OrderCreateDTO;
@@ -39,8 +40,8 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public SuccessResponse<OrderDTO> readById(Long id) {
-        log.info("create readById: id={}", id);
+    public SuccessResponse<OrderDTO> readById(@PathVariable("id") Long id) {
+        log.info("readById: id={}", id);
 
         OrderEntity orderEntity = this.service.getById(id);
 
@@ -50,7 +51,7 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/pay")
-    public SuccessResponse<Boolean> pay(Long id) {
+    public SuccessResponse<Boolean> pay(@PathVariable("id") Long id) {
         log.info("TODO: pay the order, id={}", id);
 
         return new SuccessResponse<>(true);

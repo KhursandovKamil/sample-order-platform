@@ -1,4 +1,4 @@
-package kamil.dev.api;
+package kamil.dev.api.http.payment;
 
 /**
  * OrderPaymentPayload

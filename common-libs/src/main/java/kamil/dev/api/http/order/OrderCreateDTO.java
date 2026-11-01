@@ -10,5 +10,5 @@ import jakarta.validation.constraints.NotNull;
 public record OrderCreateDTO(
         @NotNull Long customerId,
         @NotNull String address,
-        Set<OrderCreateItemDTO> items) {
+        Set<OrderCreateItemDTO> orderItems) {
 }
