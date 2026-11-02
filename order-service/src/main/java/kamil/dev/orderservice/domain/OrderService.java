@@ -3,14 +3,19 @@ package kamil.dev.orderservice.domain;
 import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
 import kamil.dev.api.http.order.OrderStatus;
 import kamil.dev.api.http.payment.PaymentCreateDTO;
+import kamil.dev.api.http.payment.PaymentDTO;
 import kamil.dev.api.http.payment.PaymentStatus;
+import kamil.dev.api.kafka.DeliveryAssignedEvent;
+import kamil.dev.api.kafka.OrderPaidEvent;
 import kamil.dev.api.http.order.OrderCreateDTO;
 import kamil.dev.orderservice.api.OrderPaymentDTO;
 import kamil.dev.orderservice.domain.db.OrderEntity;
@@ -28,9 +33,14 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class OrderService {
+
     private final OrderRepository repository;
     private final OrderEntityMapper mapper;
     private final PaymentHttpClient paymentHttpClient;
+    private final KafkaTemplate<Long, OrderPaidEvent> kafkaOrderPaidEventProducer;
+
+    @Value("${order-paid-topic}")
+    private String orderPaidTopic;
 
     public OrderEntity create(OrderCreateDTO payload) {
         log.info("create order");
@@ -76,9 +86,46 @@ public class OrderService {
 
         entity.setStatus(status);
 
-        // TODO: send message to Kafka
+        var saved = this.repository.save(entity);
 
-        return this.repository.save(entity);
+        this.sendOrderPaidEvent(saved, response);
+
+        return saved;
+    }
+
+    private void sendOrderPaidEvent(
+            OrderEntity entity,
+            PaymentDTO paymentDTO) {
+        this.kafkaOrderPaidEventProducer.send(
+                orderPaidTopic,
+                entity.getId(),
+                OrderPaidEvent.builder()
+                        .orderId(entity.getId())
+                        .address(entity.getAddress())
+                        .paymentId(paymentDTO.id())
+                        .amount(entity.getTotalPrice())
+                        .paymentMethod(paymentDTO.method())
+                        .build())
+                .thenAccept(result -> {
+                    log.info("Order Paid event sent: id={}", entity.getId());
+                });
+    }
+
+    public void processDeliveryAssigned(DeliveryAssignedEvent event) {
+        var order = this.getById(event.orderId());
+
+        if (!order.getStatus().equals(OrderStatus.PAYMENT_PAID)) {
+            processIncorrectDeliveryState(order);
+            return;
+        }
+
+        order.setStatus(OrderStatus.DELIVERY_ASSIGNED);
+        order.setCourierName(event.courierName());
+        order.setEtaMinutes(event.etaMinutes());
+
+        repository.save(order);
+
+        log.info("Order delivery assigned processed: orderId={}", order.getId());
     }
 
     private BigDecimal calculateTotalPriceForOrder(OrderEntity entity) {
@@ -97,5 +144,14 @@ public class OrderService {
         }
 
         return totalPrice;
+    }
+
+    private void processIncorrectDeliveryState(OrderEntity order) {
+        if (order.getStatus().equals(OrderStatus.DELIVERY_ASSIGNED)) {
+            log.info("Order delivery already processed: orderId={}", order.getId());
+            return;
+        }
+
+        log.error("Trying to assign delivery but order have incorrect state: state={}", order.getId());
     }
 }

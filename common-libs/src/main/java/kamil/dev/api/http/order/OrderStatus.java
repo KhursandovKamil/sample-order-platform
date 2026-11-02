@@ -8,5 +8,6 @@ public enum OrderStatus {
     PAYMENT_PAID,
     PAYMENT_FAILED,
     PENDING_DELIVERY,
+    DELIVERY_ASSIGNED,
     DELIVERED,
 }
