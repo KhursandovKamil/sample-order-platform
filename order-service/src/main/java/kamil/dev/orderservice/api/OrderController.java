@@ -29,7 +29,8 @@ public class OrderController {
     private final OrderEntityMapper mapper;
 
     @PostMapping
-    public SuccessResponse<OrderDTO> create(@RequestBody @Valid OrderCreateDTO payload) {
+    public SuccessResponse<OrderDTO> create(
+            @RequestBody @Valid OrderCreateDTO payload) {
         log.info("create order: {}", payload);
 
         OrderEntity orderEntity = this.service.create(payload);
@@ -40,7 +41,8 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public SuccessResponse<OrderDTO> readById(@PathVariable("id") Long id) {
+    public SuccessResponse<OrderDTO> readById(
+            @PathVariable("id") Long id) {
         log.info("readById: id={}", id);
 
         OrderEntity orderEntity = this.service.getById(id);
@@ -51,7 +53,8 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/pay")
-    public SuccessResponse<Boolean> pay(@PathVariable("id") Long id) {
+    public SuccessResponse<Boolean> pay(
+            @PathVariable("id") Long id) {
         log.info("TODO: pay the order, id={}", id);
 
         return new SuccessResponse<>(true);

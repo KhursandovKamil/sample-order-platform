@@ -1,5 +1,6 @@
 package kamil.dev.api.http.order;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -7,5 +8,5 @@ import jakarta.validation.constraints.NotNull;
  */
 public record OrderCreateItemDTO(
         @NotNull Long productId,
-        @NotNull Long quantity) {
+        @NotNull @Min(value = 1) Long quantity) {
 }

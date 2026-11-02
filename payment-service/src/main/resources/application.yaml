@@ -1,3 +1,21 @@
 spring:
   application:
     name: payment-service
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    password: postgres
+    username: postgres
+    url: jdbc:postgresql://localhost/orders
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+server:
+  port: 8081
+
+springdoc:
+  swagger-ui:
+    use-root-path: true

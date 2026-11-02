@@ -7,15 +7,17 @@
   <parent>
     <groupId>kamil.dev</groupId>
     <artifactId>sample-order-platform</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>${revision}</version>
   </parent>
 
   <artifactId>order-service</artifactId>
+  <version>0.0.1-order-service</version>
 
   <dependencies>
     <dependency>
       <groupId>kamil.dev</groupId>
       <artifactId>common-libs</artifactId>
+      <version>${revision}</version>
     </dependency>
 
     <dependency>
@@ -64,8 +66,8 @@
     </dependency>
   </dependencies>
 
-  <!-- override the root skip flag -->
   <properties>
+    <!-- override the root skip flag -->
     <spring-boot.run.skip>false</spring-boot.run.skip>
   </properties>
 
@@ -101,10 +103,4 @@
       </plugin>
     </plugins>
   </build>
-
-  <profiles>
-    <profile>
-      <id>order-service</id>
-    </profile>
-  </profiles>
 </project>

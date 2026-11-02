@@ -2,6 +2,7 @@ package kamil.dev.api.http.order;
 
 import java.util.Set;
 
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -9,6 +10,6 @@ import jakarta.validation.constraints.NotNull;
  */
 public record OrderCreateDTO(
         @NotNull Long customerId,
-        @NotNull String address,
-        Set<OrderCreateItemDTO> orderItems) {
+        @NotNull @NotEmpty String address,
+        @NotNull @NotEmpty Set<OrderCreateItemDTO> orderItems) {
 }
