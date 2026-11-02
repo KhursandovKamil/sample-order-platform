@@ -88,7 +88,9 @@ public class OrderService {
 
         var saved = this.repository.save(entity);
 
-        this.sendOrderPaidEvent(saved, response);
+        if (status.equals(OrderStatus.PAYMENT_PAID)) {
+            this.sendOrderPaidEvent(saved, response);
+        }
 
         return saved;
     }
