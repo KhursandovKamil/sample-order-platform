@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(this.buildErrorResponse("Entity not found error"));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleEntityResponseStatusException(ResponseStatusException e) {
+        log.error("Response error", e);
+
+        return ResponseEntity
+                .status(e.getStatusCode())
+                .body(this.buildErrorResponse("Response error"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

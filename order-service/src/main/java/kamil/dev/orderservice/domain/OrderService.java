@@ -3,7 +3,9 @@ package kamil.dev.orderservice.domain;
 import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
 import kamil.dev.api.http.order.OrderStatus;
@@ -53,7 +55,9 @@ public class OrderService {
         var entity = this.getById(id);
 
         if (!entity.getStatus().equals(OrderStatus.PENDING_PAYMENT)) {
-            throw new RuntimeException("Order must be in status PENDING_PAYMENT");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_ACCEPTABLE,
+                    "Order must be in status PENDING_PAYMENT");
         }
 
         log.info("Payment creation request");
