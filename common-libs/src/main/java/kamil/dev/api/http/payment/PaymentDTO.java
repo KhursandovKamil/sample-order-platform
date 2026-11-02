@@ -1,11 +1,14 @@
 package kamil.dev.api.http.payment;
 
+import java.math.BigDecimal;
+
 /**
  * PaymentDTO
  */
 public record PaymentDTO(
         Long id,
+        PaymentStatus status,
         Long orderId,
-        Long amount,
+        BigDecimal amount,
         PaymentMethod method) {
 }

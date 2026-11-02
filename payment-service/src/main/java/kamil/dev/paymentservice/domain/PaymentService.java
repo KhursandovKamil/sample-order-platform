@@ -32,7 +32,7 @@ public class PaymentService {
 
         var entity = this.mapper.toEntity(paymentCreateDTO);
 
-        entity.setStatus(PaymentStatus.PENDING);
+        entity.setStatus(PaymentStatus.PAID);
 
         return this.repository.save(entity);
     }

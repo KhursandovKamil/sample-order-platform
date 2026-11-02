@@ -5,7 +5,7 @@ package kamil.dev.api.http.order;
  */
 public enum OrderStatus {
     PENDING_PAYMENT,
-    PAID,
+    PAYMENT_PAID,
     PAYMENT_FAILED,
     PENDING_DELIVERY,
     DELIVERED,

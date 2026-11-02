@@ -7,11 +7,15 @@ import org.springframework.stereotype.Service;
 
 import jakarta.persistence.EntityNotFoundException;
 import kamil.dev.api.http.order.OrderStatus;
+import kamil.dev.api.http.payment.PaymentCreateDTO;
+import kamil.dev.api.http.payment.PaymentStatus;
 import kamil.dev.api.http.order.OrderCreateDTO;
+import kamil.dev.orderservice.api.OrderPaymentDTO;
 import kamil.dev.orderservice.domain.db.OrderEntity;
 import kamil.dev.orderservice.domain.db.OrderEntityMapper;
 import kamil.dev.orderservice.domain.db.OrderItemEntity;
 import kamil.dev.orderservice.domain.db.OrderRepository;
+import kamil.dev.orderservice.external.PaymentHttpClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,12 +28,12 @@ import lombok.extern.slf4j.Slf4j;
 public class OrderService {
     private final OrderRepository repository;
     private final OrderEntityMapper mapper;
+    private final PaymentHttpClient paymentHttpClient;
 
     public OrderEntity create(OrderCreateDTO payload) {
         log.info("create order");
 
         OrderEntity entity = this.mapper.toEntity(payload);
-
         BigDecimal totalPrice = this.calculateTotalPriceForOrder(entity);
 
         entity.setTotalPrice(totalPrice);
@@ -43,8 +47,34 @@ public class OrderService {
                 .orElseThrow(() -> new EntityNotFoundException("Order not found: " + id));
     }
 
-    public void pay(Long id) {
-        log.info("TODO pay the order, id={}", id);
+    public OrderEntity pay(Long id, OrderPaymentDTO orderPaymentDTO) {
+        log.info("Pay the order, id={}, dto={}", id, orderPaymentDTO);
+
+        var entity = this.getById(id);
+
+        if (!entity.getStatus().equals(OrderStatus.PENDING_PAYMENT)) {
+            throw new RuntimeException("Order must be in status PENDING_PAYMENT");
+        }
+
+        log.info("Payment creation request");
+
+        var response = this.paymentHttpClient.createPayment(PaymentCreateDTO.builder()
+                .orderId(id)
+                .amount(entity.getTotalPrice())
+                .method(orderPaymentDTO.paymentMethod())
+                .build());
+
+        log.info("Payment creation response: {}", response);
+
+        var status = response.status().equals(PaymentStatus.PAID)
+                ? OrderStatus.PAYMENT_PAID
+                : OrderStatus.PAYMENT_FAILED;
+
+        entity.setStatus(status);
+
+        // TODO: send message to Kafka
+
+        return this.repository.save(entity);
     }
 
     private BigDecimal calculateTotalPriceForOrder(OrderEntity entity) {

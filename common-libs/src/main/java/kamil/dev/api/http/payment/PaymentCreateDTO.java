@@ -1,5 +1,7 @@
 package kamil.dev.api.http.payment;
 
+import java.math.BigDecimal;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Builder;
@@ -10,6 +12,6 @@ import lombok.Builder;
 @Builder
 public record PaymentCreateDTO(
         @NotNull Long orderId,
-        @NotNull @Positive Long amount,
+        @NotNull @Positive BigDecimal amount,
         @NotNull PaymentMethod method) {
 }

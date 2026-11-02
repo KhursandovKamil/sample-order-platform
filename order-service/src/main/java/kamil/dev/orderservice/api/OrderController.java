@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-import kamil.dev.api.http.SuccessResponse;
 import kamil.dev.api.http.order.OrderCreateDTO;
 import kamil.dev.api.http.order.OrderDTO;
 import kamil.dev.orderservice.domain.db.OrderEntity;
@@ -29,34 +28,33 @@ public class OrderController {
     private final OrderEntityMapper mapper;
 
     @PostMapping
-    public SuccessResponse<OrderDTO> create(
+    public OrderDTO create(
             @RequestBody @Valid OrderCreateDTO payload) {
         log.info("create order: {}", payload);
 
         OrderEntity orderEntity = this.service.create(payload);
 
-        OrderDTO order = this.mapper.toOrderDTO(orderEntity);
-
-        return new SuccessResponse<>(order);
+        return this.mapper.toOrderDTO(orderEntity);
     }
 
     @GetMapping("/{id}")
-    public SuccessResponse<OrderDTO> readById(
+    public OrderDTO readById(
             @PathVariable("id") Long id) {
         log.info("readById: id={}", id);
 
         OrderEntity orderEntity = this.service.getById(id);
 
-        OrderDTO order = this.mapper.toOrderDTO(orderEntity);
-
-        return new SuccessResponse<>(order);
+        return this.mapper.toOrderDTO(orderEntity);
     }
 
     @PostMapping("/{id}/pay")
-    public SuccessResponse<Boolean> pay(
-            @PathVariable("id") Long id) {
-        log.info("TODO: pay the order, id={}", id);
+    public OrderDTO pay(
+            @PathVariable("id") Long id,
+            @RequestBody OrderPaymentDTO orderPaymentDTO) {
+        log.info("Pay the order, id={}, dto={}", id, orderPaymentDTO);
 
-        return new SuccessResponse<>(true);
+        var entity = this.service.pay(id, orderPaymentDTO);
+
+        return this.mapper.toOrderDTO(entity);
     }
 }

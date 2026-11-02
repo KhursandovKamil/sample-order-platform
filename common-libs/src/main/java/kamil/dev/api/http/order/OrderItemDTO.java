@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public record OrderItemDTO(
         Long id,
-        Long itemId,
+        Long productId,
         Long quantity,
         BigDecimal priceOnPurchase) {
 }
